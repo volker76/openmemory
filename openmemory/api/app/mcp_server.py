@@ -241,8 +241,8 @@ async def list_memories() -> str:
         return f"Error getting memories: {e}"
 
 
-@mcp.tool(description="Delete specific memories by their IDs")
-async def delete_memories(memory_ids: list[str]) -> str:
+@mcp.tool(description="Delete specific memories by their IDs. Provide one or more memory IDs as a comma-separated string, e.g. 'id1,id2,id3'.")
+async def delete_memories(memory_ids: str) -> str:
     uid = user_id_var.get(None)
     client_name = client_name_var.get(None)
     if not uid:
@@ -261,8 +261,10 @@ async def delete_memories(memory_ids: list[str]) -> str:
             # Get or create user and app
             user, app = get_user_and_app(db, user_id=uid, app_id=client_name)
 
+            # Parse comma-separated IDs
+            id_list = [mid.strip() for mid in memory_ids.split(",") if mid.strip()]
             # Convert string IDs to UUIDs and filter accessible ones
-            requested_ids = [uuid.UUID(mid) for mid in memory_ids]
+            requested_ids = [uuid.UUID(mid) for mid in id_list]
             user_memories = db.query(Memory).filter(Memory.user_id == user.id).all()
             accessible_memory_ids = [memory.id for memory in user_memories if check_memory_access_permissions(db, memory, app.id)]
 
