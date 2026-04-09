@@ -241,3 +241,39 @@ def after_memory_update(mapper, connection, target):
     db = Session(bind=connection)
     categorize_memory(target, db)
     db.close()
+
+
+class MemoryQueueStatus(enum.Enum):
+    pending = pending
+    processing = processing
+    done = done
+    failed = failed
+
+
+class MemoryQueue(Base):
+    Async queue for memory ingestion. add_memories enqueues here and returns
+
+
+class MemoryQueueStatus(enum.Enum):
+    pending = "pending"
+    processing = "processing"
+    done = "done"
+    failed = "failed"
+
+
+class MemoryQueue(Base):
+    """Async queue for memory ingestion. add_memories enqueues here and returns
+    immediately; the background worker processes entries and writes to the
+    vector store + Memory table."""
+    __tablename__ = "memory_queue"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    text = Column(String, nullable=False)
+    user_id = Column(String, nullable=False, index=True)
+    client_name = Column(String, nullable=False)
+    metadata_ = Column("metadata", JSON, default=dict)
+    status = Column(Enum(MemoryQueueStatus), default=MemoryQueueStatus.pending, index=True)
+    created_at = Column(DateTime, default=get_current_utc_time, index=True)
+    processed_at = Column(DateTime, nullable=True)
+    error = Column(String, nullable=True)
+    retry_count = Column(Integer, default=0)
