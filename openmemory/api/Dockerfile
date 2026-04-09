@@ -7,6 +7,10 @@ WORKDIR /usr/src/openmemory
 COPY requirements.txt .
 RUN pip install -r requirements.txt
 
+# Patch: increase OpenAI TLS connect timeout from 5s to 30s
+# Default of 5s causes intermittent APITimeoutError on slow TLS handshakes
+RUN python3 -c "import pathlib, re; f = next(pathlib.Path('/usr/local/lib').glob('python3.*/site-packages/mem0/llms/openai.py')); code = f.read_text(); patched = code.replace(    'self.client = OpenAI(api_key=api_key, base_url=base_url)',     'import httpx; self.client = OpenAI(api_key=api_key, base_url=base_url, timeout=httpx.Timeout(600.0, connect=30.0))'); f.write_text(patched); print('Patched:', f)"
+
 COPY config.json .
 COPY . .
 
