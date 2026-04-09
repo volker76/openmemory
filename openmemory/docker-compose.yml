@@ -27,7 +27,7 @@ services:
     ports:
       - "8765:8765"
     volumes:
-      - openmemory_db:/usr/src/openmemory
+      - openmemory_db:/usr/src/openmemory/db
   openmemory-ui:
     build:
       context: ui/

@@ -14,5 +14,9 @@ RUN python3 -c "import pathlib, re; f = next(pathlib.Path('/usr/local/lib').glob
 COPY config.json .
 COPY . .
 
+# Persist only the database in a dedicated subdirectory
+RUN mkdir -p /usr/src/openmemory/db
+ENV DATABASE_URL=sqlite:///./db/openmemory.db
+
 EXPOSE 8765
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8765"]

@@ -244,17 +244,6 @@ def after_memory_update(mapper, connection, target):
 
 
 class MemoryQueueStatus(enum.Enum):
-    pending = pending
-    processing = processing
-    done = done
-    failed = failed
-
-
-class MemoryQueue(Base):
-    Async queue for memory ingestion. add_memories enqueues here and returns
-
-
-class MemoryQueueStatus(enum.Enum):
     pending = "pending"
     processing = "processing"
     done = "done"
