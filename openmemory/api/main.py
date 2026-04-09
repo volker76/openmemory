@@ -31,11 +31,14 @@ async def _process_queue_item(item_id: int) -> None:
 
         try:
             memory_client = get_memory_client()
+            meta = item.metadata_ or {}
+            infer = meta.pop("infer", True)
             response = await asyncio.to_thread(
                 memory_client.add,
                 item.text,
                 user_id=item.user_id,
-                metadata=item.metadata_ or {},
+                metadata=meta,
+                infer=infer,
             )
 
             # Mirror the DB-sync logic from the original add_memories
